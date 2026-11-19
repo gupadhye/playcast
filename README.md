@@ -58,14 +58,14 @@ Each sport is defined as data ([`scoring.py`](src/playcast/scoring.py)). Each fa
 | Tennis | **Rain** (wet courts), wind, heat |
 | Pickleball | Like tennis, but the light plastic ball with holes makes it **much more wind-sensitive** |
 
-So the same windy day (18 mph, gusts 24) gets very different scores:
+So the same windy but otherwise pleasant day (62°F, wind 18 mph, gusts 24) gets very different scores:
 
-| Sport | Score |
-|---|---|
-| Running | ~8.6 |
-| Tennis | ~6.6 |
-| Cycling | ~6.4 |
-| Pickleball | ~2.6 |
+| Sport | Score | Why |
+|---|---|---|
+| Running | 9.5 | Wind barely matters on foot |
+| Cycling | 7.3 | Headwinds and gusts cost points |
+| Tennis | 6.8 | Wind starts pushing the ball around |
+| Pickleball | **1.7** | The light holey ball goes everywhere |
 
 Read the exact thresholds through the `sports://rules/{sport}` resource.
 
