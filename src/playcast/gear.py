@@ -55,6 +55,13 @@ def gear_for(sport: str, hour: dict) -> list[str]:
             tips.append("Dark: wear something reflective or a headlamp.")
         if (hour.get("humidity_pct") or 0) > 75 and (temp or 0) > 70:
             tips.append("Humid: slow your pace and hydrate before you head out.")
+    if sport == "soccer":
+        if rain >= 40:
+            tips.append("Wet field likely: soft-ground cleats (or studs) and a spare pair of socks.")
+        if (temp or 0) > 80:
+            tips.append("Hot: drink water before kickoff and plan water breaks.")
+        if hour.get("is_day") == 0:
+            tips.append("Dark: pick a lit field.")
     if sport in ("tennis", "pickleball"):
         if uv >= 6 or (temp or 0) > 80:
             tips.append("Hat or visor and sunglasses for serving into the sun.")

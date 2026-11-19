@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-SPORTS = ("running", "cycling", "surfing", "tennis", "pickleball")
+SPORTS = ("running", "cycling", "surfing", "tennis", "pickleball", "soccer")
 
 
 @dataclass(frozen=True)
@@ -111,13 +111,28 @@ RULES: dict[str, dict] = {
             UV((0, 7), (0, 11), 0.5),
         ],
     },
+    "soccer": {
+        "summary": "You run for 90 minutes, so heat, humidity and air quality matter most. Rain is playable "
+                   "but makes the field slippery; wind pushes long balls around.",
+        "night_penalty": 2,
+        "factors": [
+            TEMP((50, 75), (30, 95), 3.5),
+            _f("humidity_pct", "Humidity", "%", (0, 70), (0, 95), 1.5),
+            AQI((0, 75), (0, 175), 4),
+            RAIN((0, 30), (0, 85), 3),
+            WIND((0, 12), (0, 28), 2),
+            GUST((0, 20), (0, 40), 1),
+            UV((0, 6), (0, 11), 0.5),
+        ],
+    },
 }
 
 
 def normalize_sport(sport: str) -> str:
     s = sport.strip().lower()
     aliases = {"run": "running", "jog": "running", "jogging": "running", "bike": "cycling",
-               "biking": "cycling", "ride": "cycling", "surf": "surfing", "pickle": "pickleball"}
+               "biking": "cycling", "ride": "cycling", "surf": "surfing", "pickle": "pickleball",
+               "futbol": "soccer", "fútbol": "soccer"}
     s = aliases.get(s, s)
     if s not in RULES:
         raise ValueError(f"Unknown sport '{sport}'. Supported: {', '.join(SPORTS)}.")

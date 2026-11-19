@@ -126,3 +126,16 @@ def test_gear():
     tips = gear_for("surfing", make_hour(water_temp_f=55, uv_index=7))
     assert any("4/3" in t for t in tips) and any("sunscreen" in t for t in tips)
     assert any("lights" in t for t in gear_for("cycling", make_hour(is_day=0)))
+
+
+def test_soccer_is_supported_and_cares_about_heat_and_air():
+    assert normalize_sport("Soccer") == "soccer"
+    assert normalize_sport("futbol") == "soccer"
+    assert score_hour("soccer", make_hour())["score"] >= 8
+    # Light rain is playable for soccer but a dealbreaker for tennis.
+    drizzle = make_hour(precip_prob_pct=40)
+    assert score_hour("soccer", drizzle)["score"] > score_hour("tennis", drizzle)["score"]
+    # Smoke hurts soccer (lots of running) more than tennis.
+    smoky = make_hour(aqi=160)
+    assert score_hour("soccer", smoky)["score"] < score_hour("tennis", smoky)["score"]
+    assert any("cleats" in tip for tip in gear_for("soccer", make_hour(precip_prob_pct=70)))

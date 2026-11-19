@@ -17,17 +17,17 @@ import json
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ResourceNotFoundError, ToolError
 
-from . import store
-from .data import DataError, Forecast, Place, get_forecast, parse_when, resolve_place, search_places
-from .gear import gear_for
-from .scoring import RULES, SPORTS, best_windows, rules_as_dict, score_hour
-from .scoring import normalize_sport as _normalize
+from playcast import store
+from playcast.data import DataError, Forecast, Place, get_forecast, parse_when, resolve_place, search_places
+from playcast.gear import gear_for
+from playcast.scoring import RULES, SPORTS, best_windows, rules_as_dict, score_hour
+from playcast.scoring import normalize_sport as _normalize
 
 mcp = MCPServer(
     "PlayCast",
     instructions=(
         "PlayCast tells you whether it's a good time to play an outdoor sport (running, cycling, "
-        "surfing, tennis, pickleball) at a place, using live weather, wave and air-quality data and "
+        "surfing, tennis, pickleball, soccer) at a place, using live weather, wave and air-quality data and "
         "per-sport scoring rules. Scores are 0-10. Always explain the main reasons behind a score. "
         "If the user doesn't name a location, the saved profile's home location is used. Times are "
         "the location's local time and accept 'now', 'tomorrow 7am', 'saturday 4pm' or ISO format."
@@ -96,7 +96,7 @@ async def find_location(query: str) -> list[dict]:
 
 
 @mcp.tool()
-async def get_conditions(location: str | None = None, when: str | None = None) -> dict:
+async def get_conditions(location: str = "", when: str = "") -> dict:
     """Get raw conditions for a place and time: temperature, wind, gusts, rain chance, UV,
     air quality (US AQI), and for coastal spots wave height, swell period and water temperature.
 
@@ -110,12 +110,12 @@ async def get_conditions(location: str | None = None, when: str | None = None) -
 
 
 @mcp.tool()
-async def score_sport(sport: str, location: str | None = None, when: str | None = None) -> dict:
+async def score_sport(sport: str, location: str = "", when: str = "") -> dict:
     """Rate how good it is to play a sport at a place and time, from 0 (don't bother) to 10 (perfect),
     with the reasons, gear tips and how the user rated similar past sessions.
 
     Args:
-        sport: one of running, cycling, surfing, tennis, pickleball.
+        sport: one of running, cycling, surfing, tennis, pickleball, soccer.
         location: place name. Defaults to the saved home location.
         when: local time: 'now' (default), 'tomorrow 7am', 'saturday 4pm', or ISO.
     """
@@ -138,12 +138,12 @@ async def score_sport(sport: str, location: str | None = None, when: str | None 
 
 
 @mcp.tool()
-async def best_time_window(sport: str, location: str | None = None, days: int = 3,
+async def best_time_window(sport: str, location: str = "", days: int = 3,
                            duration_hours: int = 2, daylight_only: bool = True) -> dict:
     """Scan the forecast and return the top 3 time slots to play a sport.
 
     Args:
-        sport: one of running, cycling, surfing, tennis, pickleball.
+        sport: one of running, cycling, surfing, tennis, pickleball, soccer.
         location: place name. Defaults to the saved home location.
         days: how far ahead to look, 1-7 (default 3).
         duration_hours: how long the session is (default 2).
@@ -168,13 +168,13 @@ async def best_time_window(sport: str, location: str | None = None, days: int = 
 
 
 @mcp.tool()
-async def compare(sports: list[str], locations: list[str] | None = None, when: str | None = None) -> dict:
+async def compare(sports: list[str], locations: list[str] | None = None, when: str = "") -> dict:
     """Rank several sports and/or locations against each other for the same time.
 
     Example: sports=['surfing', 'running'], locations=['Santa Cruz', 'Half Moon Bay'].
 
     Args:
-        sports: one or more of running, cycling, surfing, tennis, pickleball.
+        sports: one or more of running, cycling, surfing, tennis, pickleball, soccer.
         locations: one or more place names. Defaults to the saved home location.
         when: local time: 'now' (default), 'tomorrow 7am', 'saturday 4pm', or ISO.
     """
@@ -194,7 +194,7 @@ async def compare(sports: list[str], locations: list[str] | None = None, when: s
 
 
 @mcp.tool()
-async def gear_tips(sport: str, location: str | None = None, when: str | None = None) -> dict:
+async def gear_tips(sport: str, location: str = "", when: str = "") -> dict:
     """Suggest what to wear/bring for a sport given the conditions (wetsuit thickness, layers,
     sunscreen, lights, ...).
     """
@@ -204,30 +204,32 @@ async def gear_tips(sport: str, location: str | None = None, when: str | None = 
 
 
 @mcp.tool()
-def save_profile(name: str | None = None, home_location: str | None = None,
-                 favorite_sports: list[str] | None = None, skill_level: str | None = None) -> dict:
+def save_profile(name: str = "", home_location: str = "",
+                 favorite_sports: list[str] | None = None, skill_level: str = "") -> dict:
     """Save or update the user's profile. Only the fields you pass are changed.
 
     Args:
         name: the user's first name.
         home_location: default place used when a location isn't given, e.g. 'Sunnyvale, CA'.
-        favorite_sports: list of sports from running, cycling, surfing, tennis, pickleball.
+        favorite_sports: list of sports from running, cycling, surfing, tennis, pickleball, soccer.
         skill_level: beginner, intermediate or advanced.
     """
     if favorite_sports is not None:
         favorite_sports = [normalize_sport(s) for s in favorite_sports]
-    return {"saved": store.save_profile(name, home_location, favorite_sports, skill_level)}
+    return {"saved": store.save_profile(name or None, home_location or None,
+                                        favorite_sports, skill_level or None)}
 
 
 @mcp.tool()
-async def log_session(sport: str, location: str, rating: int, notes: str | None = None,
-                      when: str | None = None) -> dict:
+async def log_session(sport: str, location: str, rating: int, notes: str = "",
+                      when: str = "") -> dict:
     """Record a session the user actually did and how they rated it (1-10). PlayCast stores the
     conditions and its own predicted score, so future answers can mention how similar days went.
     """
     sport = normalize_sport(sport)
     if not 1 <= rating <= 10:
         raise ToolError("rating must be between 1 and 10.")
+    notes, when = notes or None, when or None
     predicted, conditions, session_time = None, None, when
     try:
         fc, hour = await _forecast_and_hour(location, when)
@@ -241,7 +243,7 @@ async def log_session(sport: str, location: str, rating: int, notes: str | None 
 
 
 @mcp.tool()
-def my_history(sport: str | None = None, limit: int = 10) -> list[dict]:
+def my_history(sport: str = "", limit: int = 10) -> list[dict]:
     """List the user's recently logged sessions, newest first, optionally for one sport."""
     sport = normalize_sport(sport) if sport else None
     rows = store.recent_sessions(limit=limit, sport=sport)
@@ -320,10 +322,13 @@ def main() -> None:
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
-    if args.http:
-        mcp.run(transport="streamable-http", host=args.host, port=args.port)
-    else:
-        mcp.run()
+    try:
+        if args.http:
+            mcp.run(transport="streamable-http", host=args.host, port=args.port)
+        else:
+            mcp.run()
+    except KeyboardInterrupt:
+        pass  # Ctrl+C: the server has already shut down cleanly
 
 
 if __name__ == "__main__":

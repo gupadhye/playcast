@@ -57,6 +57,7 @@ Each sport is defined as data ([`scoring.py`](src/playcast/scoring.py)). Each fa
 | Surfing | **Wave height, swell period**, **wind direction vs. the beach** (offshore +1, onshore penalty), water temp |
 | Tennis | **Rain** (wet courts), wind, heat |
 | Pickleball | Like tennis, but the light plastic ball with holes makes it **much more wind-sensitive** |
+| Soccer | **Heat, humidity and air quality** (90 minutes of running); rain is playable but slippery; wind affects long balls |
 
 So the same windy but otherwise pleasant day (62°F, wind 18 mph, gusts 24) gets very different scores:
 
