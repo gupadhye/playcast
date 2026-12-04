@@ -1,4 +1,4 @@
-# PlayCast 🏄‍♂️🚴🎾
+# PlayCast 🏄‍♂️🚴
 
 **An MCP server that lets any AI assistant answer "Is it a good time to play ___?"**, using live weather, wave and air-quality data plus scoring rules written for each sport.
 
